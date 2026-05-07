@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security Research Dashboard</title>
+
+<style>
+    body{
+        background:#0f1117;
+        color:white;
+        font-family:Arial;
+        padding:20px;
+    }
+
+    h1{
+        color:#58a6ff;
+    }
+
+    .card{
+        background:#161b22;
+        padding:20px;
+        border-radius:12px;
+        margin-bottom:20px;
+    }
+
+    button{
+        background:#238636;
+        color:white;
+        border:none;
+        padding:12px 20px;
+        border-radius:8px;
+        cursor:pointer;
+        font-size:16px;
+    }
+
+    button:hover{
+        opacity:0.9;
+    }
+
+    .stats{
+        display:flex;
+        gap:20px;
+        margin-top:20px;
+    }
+
+    .box{
+        flex:1;
+        background:#21262d;
+        padding:20px;
+        border-radius:10px;
+        text-align:center;
+    }
+
+    #logs{
+        height:350px;
+        overflow:auto;
+        background:black;
+        padding:10px;
+        border-radius:10px;
+        font-family:monospace;
+    }
+
+    .success{
+        color:#3fb950;
+    }
+
+    .fail{
+        color:#f85149;
+    }
+</style>
+</head>
+<body>
+
+<h1>Discord API Research Dashboard</h1>
+
+<div class="card">
+    <button onclick="startResearch()">Start Research</button>
+</div>
+
+<div class="stats">
+    <div class="box">
+        <h2>Total</h2>
+        <p id="total">0</p>
+    </div>
+
+    <div class="box">
+        <h2>200</h2>
+        <p id="success">0</p>
+    </div>
+
+    <div class="box">
+        <h2>404</h2>
+        <p id="fail">0</p>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Logs</h2>
+    <div id="logs"></div>
+</div>
+
+<script>
+
+let total = 0;
+let success = 0;
+let fail = 0;
+
+function randomCode(length=18){
+    const chars =
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+
+    let result = "";
+
+    for(let i=0;i<length;i++){
+        result += chars.charAt(
+            Math.floor(Math.random() * chars.length)
+        );
+    }
+
+    return result;
+}
+
+async function checkCode(code){
+
+    const url =
+`https://discordapp.com/api/v9/entitlements/gift-codes/${code}?with_application=false&with_subscription_plan=true`;
+
+    try{
+
+        const response = await fetch(url);
+
+        total++;
+
+        document.getElementById("total").innerText = total;
+
+        const log = document.createElement("div");
+
+        if(response.status === 200){
+
+            success++;
+            document.getElementById("success").innerText = success;
+
+            log.className = "success";
+            log.innerText = `[200] ${code}`;
+
+        }else{
+
+            fail++;
+            document.getElementById("fail").innerText = fail;
+
+            log.className = "fail";
+            log.innerText = `[${response.status}] ${code}`;
+        }
+
+        document.getElementById("logs").prepend(log);
+
+    }catch(err){
+
+        console.log(err);
+    }
+}
+
+async function startResearch(){
+
+    for(let i=0;i<20;i++){
+
+        const code = randomCode();
+
+        await checkCode(code);
+
+        await new Promise(r => setTimeout(r, 5000));
+    }
+}
+
+</script>
+
+</body>
+</html>
